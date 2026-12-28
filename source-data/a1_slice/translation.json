@@ -1,0 +1,13 @@
+{
+  "direction": "en-zh",
+  "source_lang": "en",
+  "target_lang": "zh",
+  "cues": [
+    {
+      "start": 0.0,
+      "end": 18.0,
+      "text": "你怎么会到守门人的地方来呢?",
+      "source_text": "What brings you to the land of the gatekeepers?"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "tool": "Z-Dub Studio",
+  "stage": "A1 vertical slice",
+  "date": "2026-12-28",
+  "sample": {
+    "name": "Sintel trailer public clip",
+    "source": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+    "license": "CC BY 3.0 (Blender Foundation Sintel)",
+    "clip_seconds": 18.005,
+    "original_seconds": 52.208
+  },
+  "target_lang": "zh",
+  "voice": "3",
+  "status": "done",
+  "source_lang_detected": "en",
+  "asr_text": "What brings you to the land of the gatekeepers?",
+  "translated_texts": [
+    "你怎么会到守门人的地方来呢?"
+  ],
+  "total_duration_s": 28.428,
+  "steps": [
+    {
+      "name": "probe_input",
+      "status": "ok",
+      "duration_s": 0.451
+    },
+    {
+      "name": "extract_audio",
+      "status": "ok",
+      "duration_s": 0.201
+    },
+    {
+      "name": "transcribe",
+      "status": "ok",
+      "duration_s": 17.299
+    },
+    {
+      "name": "translate",
+      "status": "ok",
+      "duration_s": 1.692
+    },
+    {
+      "name": "subtitles",
+      "status": "ok",
+      "duration_s": 0.001
+    },
+    {
+      "name": "synthesize",
+      "status": "ok",
+      "duration_s": 8.161
+    },
+    {
+      "name": "export_mp4",
+      "status": "ok",
+      "duration_s": 0.623
+    }
+  ],
+  "outputs": {
+    "mp4": "output.mp4",
+    "dub_wav": "dub.wav",
+    "source_srt": "source.srt",
+    "target_srt": "target.srt",
+    "project_json": "project.json",
+    "asr_json": "asr.json",
+    "translation_json": "translation.json",
+    "tts_json": "tts.json"
+  }
+}

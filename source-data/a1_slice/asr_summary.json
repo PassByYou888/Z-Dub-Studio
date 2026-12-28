@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "text": "What brings you to the land of the gatekeepers?",
+  "language": "en",
+  "confidence": 0.9105,
+  "elapsed_s": 16.409,
+  "rtf": 0.9114,
+  "duration_s": 18.005,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 18.0,
+      "text": "What brings you to the land of the gatekeepers?",
+      "raw_text": "What brings you to the land of the gatekeepers?"
+    }
+  ],
+  "model": "whisper-large-v3-turbo-ggml",
+  "device": "cpu"
+}
