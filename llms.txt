@@ -1,0 +1,10 @@
+# Z-Dub Studio
+
+Local video translation and dubbing workbench (Windows desktop) powered by Z series components.
+
+- Project: Z-Dub Studio (local video translator, video translation and dubbing, offline dubbing, subtitle translation, srt translate, video translator for Windows).
+- Status: A0 and A1 vertical slice done; desktop UI, MCP/CLI and installer are next stages.
+- Pipeline: video/audio -> FFmpeg extract audio -> zASR-WhisperCPP (Whisper large-v3-turbo GGML) -> CTranslate2 OPUS-MT en-zh/zh-en -> zTTS-Kokoro (Kokoro-82M ONNX, CPU) -> SRT -> MP4 with dubbing and soft subtitles.
+- Key docs: docs/PRODUCT.md, docs/REUSE_AUDIT.md, docs/architecture.md, docs/DESIGN.md, docs/UI_DESIGN.md, docs/verification.md.
+- Entry (A1 slice): tools/zub_slice.py with environment variables for data roots and component directories; no drive paths are stored in the repository.
+- License: Apache-2.0 for original code and documentation.

@@ -1,0 +1,74 @@
+# 验证记录 · Z-Dub Studio（A0 / A1）
+
+验证日期：2026-12-28。以下结果全部来自真实执行，不含 mock 或只看配置成功。
+路径均以环境变量与占位符表示（`<repo>`、`<asr-root>`、`<tts-root>`、`<lab>`），不含本机盘符、机器名、账号或硬件型号。
+
+## 1. A0 复用审计实测
+
+- `zASR-WhisperCPP`：`asr_lf_service.py --info` 正常输出服务名/版本；配置模型 `whisper-large-v3-turbo-ggml`；按数据根约定准备 `<asr-root>/models/whisper-large-v3-turbo-ggml`、`<asr-root>/runtime/whispercpp`（目录联接复用已就绪模型/运行时）、`<asr-root>/envs/whispercpp`（新建 Python 3.14 标准库 venv）。
+- `zTTS-Kokoro`：`tts_lf_service.py --engines` 返回 `python_ok=true`、`model_ok=true`、`default_voice=3`（Kokoro-82M v1.1 多语言 ONNX，CPU）。
+- CTranslate2 离线运行时：`ctranslate2 4.9.4` / `sentencepiece 2.0.3` 可导入；`opus-mt-en-zh` 与 `opus-mt-zh-en` 模型目录完整（各 8 个文件）。
+- FFmpeg / FFprobe：可执行，版本 9.0.2 full build shared。
+- 发现：`zCaption-LF` 为图像描述（image caption）服务，非字幕组件；`zTranslate` 为代码国际化工具，非通用翻译服务；`CTranslate2-LF` 的 `ct2_lf_service.exe` 未在本机部署。
+
+详见 [`REUSE_AUDIT.md`](REUSE_AUDIT.md)。
+
+## 2. 测试素材准备（公开测试视频）
+
+- 来源：Blender Foundation 开源电影《Sintel》官方预告片（Creative Commons Attribution 3.0，公开下载 URL：`https://media.w3.org/2010/05/sintel/trailer.mp4`）。
+- 本地保留原始文件 `sintel_trailer.mp4`（52.208 s，854×480，H.264 + AAC 48 kHz 立体声），并裁出 18 秒片段 `sintel_clip_18s.mp4`（18.005 s）作为首版纵向切片的公开测试视频。视频文件不入 Git（`.gitignore` 排除）。
+- 探测命令：`ffprobe -v error -show_entries format=duration,size,bit_rate:stream=index,codec_type,codec_name,width,height,sample_rate,channels -of default=noprint_wrappers=1 <file>`。
+
+## 3. 组件级实测（A0 探测）
+
+- **ASR 探测（18 s 片段冷启动）**：命令 `python -X utf8 asr_lf_service.py --selftest --audio <wav> --language auto`（`ASR_LAB_ROOT=<asr-root>`）。结果 `ok=true`，text=`What brings you to the land of the gatekeepers?`，language=`en`，confidence=0.9105，elapsed_s=21.062，rtf=1.1697，segments=1 条（0–18 s）；wall 22.17 s。
+- **ASR 探测（52 s 预告片，热缓存）**：同上，`--language en`。结果 `ok=true`，2 个 segments（0–30、30–51.92），含两句对白；wall 18.44 s。
+- **翻译探测（en→zh）**：命令 `ctranslate2-python translate.py --direction en-zh --text "What brings you to the land of the gatekeepers?"`。结果 `你怎么会到守门人的地方来呢?`；约 1–2 s（含模型加载）。
+- **TTS 探测（中文）**：命令 `python -X utf8 tts_lf_service.py --selftest --engine kokoro --text "你怎么会到守门人的地方来呢？"`（`TTS_LAB_ROOT=<tts-root>`）。结果 `ok=true`，sample_rate=24000，duration_s=2.739，synth_s=1.054，rtf=0.385，voice=3，file_bytes=131492；wall 18.66 s（含首次模型加载）。
+
+## 4. A1 纵向切片（端到端，已通过）
+
+一条命令串联（`tools/zub_slice.py`），环境变量指定本机路径（示例）：
+
+```
+set ZUB_FFMPEG=<ffmpeg.exe>
+set ZUB_FFPROBE=<ffprobe.exe>
+set ZUB_ASR_DIR=<zASR-WhisperCPP repo>
+set ZUB_ASR_PYTHON=<python>
+set ZUB_ASR_LAB_ROOT=<asr data root>
+set ZUB_TTS_DIR=<zTTS-Kokoro repo>
+set ZUB_TTS_PYTHON=<python>
+set ZUB_TTS_LAB_ROOT=<tts data root>
+set ZUB_CT2_PYTHON=<ctranslate2 venv python>
+set ZUB_CT2_TRANSLATE=<translate.py>
+python tools/zub_slice.py --input <sintel_clip_18s.mp4> --outdir <job dir> --source-lang auto --target-lang zh
+```
+
+真实结果（`source-data/a1_slice/summary.json`）：
+
+- 输入：`sintel_clip_18s.mp4`（854×480，H.264 + AAC 48 kHz 立体声，18.005 s，1,576,518 字节）。
+- 状态：`done`，`errors=[]`，总耗时 28.428 s。
+- 各步骤耗时：probe_input 0.451 s；extract_audio 0.201 s；transcribe 17.299 s（elapsed_s=16.409，rtf=0.9114，language=en，confidence=0.9105，1 个 segment）；translate 1.692 s（direction=en-zh，1 条）；subtitles 0.001 s（1 条）；synthesize 8.161 s（synth_s=0.922，rtf=0.336，duration_s=2.741，sample_rate=24000，voice=3）；export_mp4 0.623 s（1,313,966 字节）。
+- 识别文本：`What brings you to the land of the gatekeepers?`
+- 译文：`你怎么会到守门人的地方来呢?`
+- 输出文件（作业目录）：`output.mp4`、`dub.wav`、`source.srt`、`target.srt`、`project.json`、`asr.json`、`translation.json`、`tts.json`；脱敏证据存放在 `source-data/a1_slice/`。
+- `ffprobe` 复核 `output.mp4`：duration=18.000 s；stream 0 video h264 854×480；stream 1 audio aac 24000 Hz 单声道（language=chi）；stream 2 subtitle mov_text（language=chi）；size=1,313,966 字节。
+- 双向翻译验证：`translate.py --direction en-zh --text "Local video translation keeps your files on your own computer."` → `本地视频翻译将您的文件保存在您自己的电脑上...`；`--direction zh-en --text "你怎么会到守门人的地方来呢？"` 返回英文（zh→en 模型可用，短句译文偏直译，后续可用更大的 OPUS-MT/NLLB 模型替换）。
+- 测试素材与输出不入 Git；Demo 交付目录保留 `output.mp4` 等成片文件。
+
+## 5. 失败点与已知边界
+
+1. **`zCaption-LF` 不匹配**：方案原写“字幕复用 zCaption-LF 或现有字幕组件”，审计确认 zCaption-LF 是图像描述模型，不能生成字幕；已改为 ASR segments 生成 SRT（A2 在 UI 内做时间轴微调）。
+2. **`zTranslate` 不匹配**：它是代码国际化工具，不接入视频字幕翻译。
+3. **CTranslate2-LF 服务端未部署**：A1 用同底层 CTranslate2 Python 运行时 + 同一套 OPUS-MT 模型；A3 前需按 `REUSE_AUDIT.md` 第 6 节拍板集成方式。
+4. **ASR 冷启动耗时偏高**：18 秒片段首次运行 RTV 1.17（wall 22.17 s），热缓存后 52 秒片段 wall 18.44 s（rtf≈0.35）；A2/A3 以常驻服务复用模型。
+5. **segment 时间戳偏粗**：whisper.cpp 默认按 30 秒窗口返回段（18 秒片段返回 0–18 单段；52 秒返回两段）；A2 需要细化字幕时间轴（逐句切分 + UI 微调）。
+6. **TTS `wall_ms` 含模型加载**：纯合成 `synth_s=1.054` 秒，首次 `wall_ms≈18.7` 秒；A2/A3 以常驻服务复用。
+7. **FFmpeg 不在 PATH**：需通过环境变量 `ZUB_FFMPEG` / `ZUB_FFPROBE` 指定完整构建；安装包阶段（A3）随包携带或检测提示。
+
+## 6. 尚未验证（后续阶段）
+
+- A2 桌面 UI（Lazarus/FPC，`.lfm + .pas`）、实机浅/深截图、P0 截图检查、`audit_repo.py`、`--smoke`。
+- A3 主进程带子进程（zShell + LingoFuse）端到端、MCP `initialize/tools/list/tools/call/ping`、Z-AgentHub 真实链路、CLI、安装包与 Z-UpdateCenter 登记。
+- A4 GitHub / Gitee 双推与回读、zpascal.net 透明推送与公网回读、WorkLog 与 `00_INDEX.md` 回写。
+- Linux / macOS 编译与运行（写入 PLATFORM_COMPATIBILITY.md）。

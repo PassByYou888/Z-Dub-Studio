@@ -1,0 +1,49 @@
+# Build outputs
+Temp/
+Temp*/
+bin/
+**/bin/
+*.exe
+*.dll
+*.ppu
+*.o
+*.or
+*.rst
+*.compiled
+*.dcu
+*.dcp
+*.dsk
+*.identcache
+*.local
+*.stat
+*.map
+*.log
+__history/
+__recovery/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local data, models and runtime artifacts (never commit)
+data/
+models/
+runtime/
+envs/
+out/
+outputs/
+*.wav
+*.mp3
+*.mp4
+*.mkv
+*.mov
+*.srt.draft
+*.zip
+*.7z
+
+# Keep small public sample descriptors and docs
+!samples/README.md
+!docs/screenshots/*.png
+!docs/screenshots/*.jpg

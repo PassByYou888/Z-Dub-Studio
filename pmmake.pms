@@ -1,0 +1,19 @@
+# Z-Dub Studio PascalMake definition (skeleton, A0).
+# All paths are relative to this script; no drive letters or machine paths.
+# Build: pmmake --dry-run | pmmake --build --mode=Release
+
+defaults begin
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Release;
+  defaultmode = Release;
+  unitpath    = 'src';
+  output      = 'bin';
+  intdir      = 'Temp\dcu';
+  emitpaths   = off;
+end
+
+# Projects are registered in the stage that ships them:
+# - A2: desktop UI (LCL, .lfm + .pas pairs)
+# - A3: CLI and MCP console projects
+# A1 only ships the Python vertical-slice orchestrator under tools/ and adds no Pascal project.
