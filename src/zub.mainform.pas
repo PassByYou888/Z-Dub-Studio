@@ -1218,7 +1218,7 @@ begin
     T.StageLabel := '已完成';
     T.Pct := 100;
     PopulateTaskFromJob(T, T.OutDir, False);
-    AppendLog(T, Format('已完成：%s（%.1fs）', [T.OutputMp4, T.ElapsedText]));
+    AppendLog(T, Format('已完成：%s（%s）', [T.OutputMp4, T.ElapsedText]));
     SetStatus('处理完成：' + T.DisplayName, 3);
   end
   else

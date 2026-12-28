@@ -341,7 +341,7 @@ object ZubMainForm: TZubMainForm
       Alignment = taRightJustify
       Anchors = [akTop, akRight]
       AutoSize = False
-      Caption = 'Z-Dub Studio 0.2.0'
+      Caption = 'Z-Dub Studio 0.3.0'
       Font.Height = -12
       Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
