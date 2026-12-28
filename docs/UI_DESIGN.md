@@ -5,11 +5,9 @@
 
 ## 1. 窗体清单
 
-| 窗体 | 类 | 文件 | 尺寸 | 说明 |
-|---|---|---|---|---|
-| 主窗口 | `TZubMainForm` | `src/zub.mainform.lfm/.pas` | 1280×820 | 单主界面：任务队列 + 参数区 + 字幕时间轴 + 日志 + 底部操作栏 |
-| 设置 | `TZubSettingsForm` | `src/zub.settingsform.lfm/.pas` | 820×664 | 组件路径（12 项）、默认语言/音色/主题 |
-| 主题与配置单元 | — | `src/zub.theme.pas`、`src/zub.appoptions.pas`、`src/zub.config.pas` | — | 浅/深调色板、命令行选项、`settings.ini` 读写与演示遮罩 |
+- 主窗口 `TZubMainForm`：`src/zub.mainform.lfm/.pas`，1280×820；任务队列 + 参数区 + 字幕时间轴 + 日志 + 底部操作栏。
+- 设置窗口 `TZubSettingsForm`：`src/zub.settingsform.lfm/.pas`，820×664；组件路径 12 项、默认语言/音色/主题。
+- 主题与配置单元：`src/zub.theme.pas`、`src/zub.appoptions.pas`、`src/zub.config.pas`；浅/深调色板、命令行选项、`settings.ini` 读写与演示遮罩。
 
 主程序：`app/zdubstudio.lpr` + `app/zdubstudio.lpi`（含 DPI manifest，`UseXPManifest=True`）→ `bin/zdubstudio.exe`。
 构建脚本：`scripts/build_gui.ps1`（pmmake 生成工程 → 补 manifest → lazbuild 编译）。

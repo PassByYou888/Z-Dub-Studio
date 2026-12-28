@@ -1,4 +1,4 @@
-# 验证记录 · Z-Dub Studio（A0 / A1 / A2）
+# 验证记录 · Z-Dub Studio（A0 / A1 / A2 / A3）
 
 验证日期：2026-12-28。以下结果全部来自真实执行，不含 mock 或只看配置成功。
 路径均以环境变量与占位符表示（`<repo>`、`<asr-root>`、`<tts-root>`、`<lab>`），不含本机盘符、机器名、账号或硬件型号。
@@ -75,8 +75,20 @@ python tools/zub_slice.py --input <sintel_clip_18s.mp4> --outdir <job dir> --sou
 - 截图：`docs/screenshots/` 5 张（主窗浅/深、运行中、失败态、设置深色）逐张目检通过 P0：单一窗体客户区、无桌面/任务栏/鼠标、无盘符路径/机器名、无焦点虚线框（`ActiveControl := nil`）。
 - A2 阶段已知限制：Win32 深色主题下 `TMemo` 滚动条仍为原生浅色；字幕时间轴当前只读，内联微调留待 A3。
 
-## 7. 尚未验证（后续阶段）
+## 7. A3 CLI / MCP / 打包验证（已通过）
 
-- A3 主进程带子进程（zShell + LingoFuse）端到端、MCP `initialize/tools/list/tools/call/ping`、Z-AgentHub 真实链路、CLI、安装包与 Z-UpdateCenter 登记、字幕时间轴内联微调、CTranslate2-LF 服务端三选一集成方式。
+- 依赖检测：`python tools/zdub_cli.py deps` 全部 13 项 OK（FFmpeg/FFprobe、ASR 服务目录/解释器/数据根、配音服务目录/解释器/数据根、翻译解释器/脚本/模型、工作进程解释器、编排脚本），退出码 0；`selftest` 8/8 通过。
+- CLI 真实运行：`python tools/zdub_cli.py run --input <18 s 片段> --outdir <作业目录> --target-lang zh --voice 3 --json` 退出码 0，`ok=true`，耗时 28.665 s，1 条字幕；`status` 返回 `done` 及 7 个阶段（probe_input/extract_audio/transcribe/translate/subtitles/synthesize/export_mp4）；`export-srt` 导出 73 字节 SRT；`ffprobe` 复核 `output.mp4` 为 18.000 s、H.264 + AAC + mov_text。
+- MCP 协议测试：`python tests/mcp_e2e.py` 11/11 通过——`initialize` 返回协议版本与 serverInfo、`notifications/initialized`、`ping`、`tools/list` 5 个工具、`zdub_server_info`、`zdub_detect_dependencies` 全就绪、非法参数 `isError=true`、未知方法 `-32601`、缺失作业目录与缺失 SRT 的 `isError=true`。
+- MCP 真实端到端：`python tests/mcp_e2e.py --real-run --sample <18 s 片段>` 19/19 通过——`zdub_translate_video` 返回 `ok=true`，`output.mp4`、`target.srt` 均存在且字幕 ≥1 条，`zdub_get_job_status` 返回 `done` 且产物齐全，`zdub_export_srt` 写出 `exported.srt` 且字节数 >0。
+- 便携包：`scripts/package.ps1` 生成 `release/dist/Z-Dub-Studio-0.3.0-win64.zip`，45 个文件，1,423,818 字节，SHA-256 `a4b24a00fff14602ca8642f3a42725157d730a1142138e6c934de5290ae50012`；包内无本机配置与临时文件。
+- 安装与登记：解压到临时套件根运行 `installer/install.ps1 -SuiteRoot <套件根>` 退出码 0，安装到 `tools\z-dub-studio\`，`data\installed.json` 写入 `id=z-dub-studio / version=0.3.0 / install_dir=tools\z-dub-studio / channel=stable`；安装后的 `tools\zdub_cli.py deps` 以配置运行全部就绪。
+- Z-UpdateCenter：已用 `tools/publish_entry.ps1` 写入 `index\tools\z-dub-studio.json`（0.3.0，1,423,818 字节，sha256 与包体一致，Windows-x64 ZIP，GitHub 主地址 + Gitee 镜像）；总索引重建与 URL 验证待 A4 上传 Release 后执行。
+
+## 8. 尚未完成与后续阶段
+
+- 多进程结构整改：当前 GUI 用 LCL `TProcess`、CLI/MCP 用 Python `subprocess` 启动 worker，进度经 `progress.jsonl`/日志文件交换；尚未按刚性工艺改用 zShell（`Z.Shell.Session`/`Z.ShellRunner`）与 LingoFuse 通信，见 `docs/architecture.md` 第 2 节。
+- A4：双平台 Release 上传制品、`build_index.ps1` + `verify_index.ps1`、GitHub / Gitee 推送与回读、zpascal.net 透明推送与公网回读、WorkLog 与 `00_INDEX.md` 回写。
+- 字幕时间轴单元格内联微调；ASR/TTS 由一次性 `--selftest` 子进程改为常驻服务；CTranslate2-LF 服务端三选一集成方式。
 - A4 GitHub / Gitee 双推与回读、zpascal.net 透明推送与公网回读、WorkLog 与 `00_INDEX.md` 回写。
 - Linux / macOS 编译与运行（写入 PLATFORM_COMPATIBILITY.md）。

@@ -1,0 +1,22 @@
+; Z-Dub Studio configuration template. Copy to bin\settings.ini and fill real local paths.
+; Empty values fall back to the bundled defaults / environment variables ZUB_*.
+[paths]
+ffmpeg=
+ffprobe=
+asr_dir=
+asr_python=
+asr_lab_root=
+tts_dir=
+tts_python=
+tts_lab_root=
+ct2_python=
+ct2_translate=
+repo_dir=
+worker_python=
+output_root=
+
+[general]
+source_lang=auto
+target_lang=zh
+voice=3
+theme=light

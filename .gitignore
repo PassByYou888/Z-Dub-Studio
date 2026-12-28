@@ -49,3 +49,5 @@ outputs/
 !samples/README.md
 !docs/screenshots/*.png
 !docs/screenshots/*.jpg
+# Release packages are uploaded to GitHub/Gitee Releases, not committed
+release/dist/
