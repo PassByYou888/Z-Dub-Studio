@@ -92,3 +92,7 @@ python tools/zub_slice.py --input <sintel_clip_18s.mp4> --outdir <job dir> --sou
 - 字幕时间轴单元格内联微调；ASR/TTS 由一次性 `--selftest` 子进程改为常驻服务；CTranslate2-LF 服务端三选一集成方式。
 - A4 GitHub / Gitee 双推与回读、zpascal.net 透明推送与公网回读、WorkLog 与 `00_INDEX.md` 回写。
 - Linux / macOS 编译与运行（写入 PLATFORM_COMPATIBILITY.md）。
+## 9. 0.3.0 动图与完成态修复复验（2026-12-28）
+
+- 完成态修复：`src/zub.mainform.pas` 任务完成日志由 `Format('已完成：%s（%.1fs）', [T.OutputMp4, T.ElapsedText])` 改为 `Format('已完成：%s（%s）', [T.OutputMp4, T.ElapsedText])`，消除字符串传入浮点格式符导致的 LCL 异常框；`src/zub.mainform.lfm` 版本标签由 `0.2.0` 统一为 `0.3.0`，重编 `bin\zdubstudio.exe`。
+- 真实复验：18 秒公开样例完整跑通（32.5 秒），日志显示 `已完成：output.mp4（32.5s）`，无异常框；5 张静态图与 6 张 Z-Snap 动图均由 0.3.0 二进制录制并目检通过（单 GIF 48–160 KB，低于 4 MB 限制）。

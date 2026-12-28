@@ -17,6 +17,36 @@
 
 Settings dialog (dark, demo-masked paths): ![settings](docs/screenshots/settings_dark.png)
 
+### Animated walkthroughs (recorded with Z-Snap on v0.3.0)
+
+All GIFs are captured live from the client area of the running `zdubstudio.exe` with `--demo-mask`: one tool window only, no desktop/taskbar/cursor/other windows or sensitive paths.
+
+**Full pipeline (real 38 s run, 5× time-lapse)**: read video -> ASR -> translate -> subtitles -> TTS -> export MP4, with no exception dialog on completion.
+
+![full pipeline](docs/screenshots/anim/anim_full_pipeline.gif)
+
+**Start processing**: task state, progress and log advance.
+
+![start processing](docs/screenshots/anim/anim_run_pipeline.gif)
+
+**Parameter selectors**: source language / target language / voice dropdowns opened and changed.
+
+![parameter selectors](docs/screenshots/anim/anim_params_select.gif)
+
+**Theme toggle**: light ↔ dark with a completed job loaded.
+
+![theme toggle](docs/screenshots/anim/anim_theme_toggle.gif)
+
+**Failure and retry**: missing input -> error hint -> retry.
+
+![failure and retry](docs/screenshots/anim/anim_error_state.gif)
+
+**Settings dialog (dark + masked paths)**: theme and default target language.
+
+![settings dialog](docs/screenshots/anim/anim_settings.gif)
+
+> GIFs and static screenshots were recaptured from the `v0.3.0` build; the bottom-right version label is `Z-Dub Studio 0.3.0`. This round also fixed a completion-log `Format` argument-type bug that raised an LCL exception dialog after a job finished.
+
 ## Status
 
 - A0 reuse audit and A1 real 18-second vertical slice: done (ASR -> translate -> TTS -> SRT -> MP4 in about 28 s).

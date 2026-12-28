@@ -66,3 +66,9 @@
 - Win32 下深色主题的 `TMemo` 原生滚动条仍为浅色（LCL 属性限制），已在验证记录中如实注明。
 - A2 字幕时间轴为只读展示（原文/译文/起止时间）；单元格内联微调与重排留待 A3 与 MCP/CLI 一起补。
 - 组件路径依赖 `settings.ini`（不入库），首次使用由用户或安装包写入；未配置时顶栏显示缺项并给出中文提示。
+## 9. 操作动图与 0.3.0 界面复核（2026-12-28）
+
+- 新增 6 张真实操作 GIF 于 `docs/screenshots/anim/`：`anim_full_pipeline.gif`（真实 38 秒流程 5× 延时）、`anim_run_pipeline.gif`、`anim_params_select.gif`、`anim_theme_toggle.gif`、`anim_error_state.gif`、`anim_settings.gif`，均由 Z-Snap 2.5.0 从运行中的 `zdubstudio.exe` 客户区以 8 fps / 128 色 DXGI 录制。
+- 录制踩坑：Z-Snap GIF 仅支持屏幕矩形（不支持窗口句柄），必须保证目标窗在最前；录制脚本增加 `CaptureGuard.cs` 在录制期间最小化与录制矩形重叠的非目标进程窗口并在结束后恢复，防止其他窗口（豆包/编辑器/桌面窗口）盖住客户区。LCL ComboBox 需点击右侧箭头区才能展开，LFM 子控件坐标须叠加父 Panel 偏移。
+- 录完整流程时发现任务完成日志 `Format('已完成：%s（%.1fs）', [.., T.ElapsedText])` 把字符串传给 `%.1f` 浮点格式，完成后弹 LCL 异常框；改为 `Format('已完成：%s（%s）', ...)` 并把窗体版本标签统一为 `Z-Dub Studio 0.3.0` 后重编 GUI。真实 18 秒样例 32.5 秒完整跑通、无异常框，右下角显示 0.3.0。
+- 5 张静态截图已用 0.3.0 重拍，与 6 张 GIF 一起通过目检：单一工具客户区、`--demo-mask`、无桌面/任务栏/鼠标/其他窗口/盘符路径；单 GIF 48–160 KB。

@@ -20,6 +20,36 @@
 
 设置窗（深色，路径演示遮罩）：![设置窗](docs/screenshots/settings_dark.png)
 
+### 操作动图（Z-Snap 录制，v0.3.0）
+
+以下动图均由 Z-Snap 从正在运行的 `zdubstudio.exe` 客户区实时录制，启用 `--demo-mask`；单个工具窗口、无桌面/任务栏/鼠标/其他窗口与敏感路径：
+
+**完整流程（真实 38 秒，5× 延时）**：读取视频 → 语音识别 → 翻译 → 字幕 → 配音合成 → 导出 MP4，完成后无异常框。
+
+![完整流程](docs/screenshots/anim/anim_full_pipeline.gif)
+
+**开始处理**：任务状态、进度与日志推进。
+
+![开始处理](docs/screenshots/anim/anim_run_pipeline.gif)
+
+**参数选择**：源语言 / 目标语言 / 音色三个下拉真实展开并切换。
+
+![参数选择](docs/screenshots/anim/anim_params_select.gif)
+
+**主题切换**：浅色 ↔ 深色（载入完成态任务）。
+
+![主题切换](docs/screenshots/anim/anim_theme_toggle.gif)
+
+**失败态与重试**：缺失输入文件 → 失败提示 → 点击重试。
+
+![失败与重试](docs/screenshots/anim/anim_error_state.gif)
+
+**设置窗（深色 + 路径遮罩）**：主题与默认目标语言切换。
+
+![设置窗](docs/screenshots/anim/anim_settings.gif)
+
+> 动图与静态截图均由 `v0.3.0` 构建录制；右下角版本标签统一为 `Z-Dub Studio 0.3.0`。本轮同时修复了任务完成日志 `Format` 参数类型错误导致的 LCL 异常框。
+
 ## 当前阶段
 
 - A0（立项与复用审计）：已完成。
