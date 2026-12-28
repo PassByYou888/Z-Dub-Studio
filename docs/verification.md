@@ -1,4 +1,4 @@
-# 验证记录 · Z-Dub Studio（A0 / A1）
+# 验证记录 · Z-Dub Studio（A0 / A1 / A2）
 
 验证日期：2026-12-28。以下结果全部来自真实执行，不含 mock 或只看配置成功。
 路径均以环境变量与占位符表示（`<repo>`、`<asr-root>`、`<tts-root>`、`<lab>`），不含本机盘符、机器名、账号或硬件型号。
@@ -66,9 +66,17 @@ python tools/zub_slice.py --input <sintel_clip_18s.mp4> --outdir <job dir> --sou
 6. **TTS `wall_ms` 含模型加载**：纯合成 `synth_s=1.054` 秒，首次 `wall_ms≈18.7` 秒；A2/A3 以常驻服务复用。
 7. **FFmpeg 不在 PATH**：需通过环境变量 `ZUB_FFMPEG` / `ZUB_FFPROBE` 指定完整构建；安装包阶段（A3）随包携带或检测提示。
 
-## 6. 尚未验证（后续阶段）
+## 6. A2 桌面 UI 验证（已通过）
 
-- A2 桌面 UI（Lazarus/FPC，`.lfm + .pas`）、实机浅/深截图、P0 截图检查、`audit_repo.py`、`--smoke`。
-- A3 主进程带子进程（zShell + LingoFuse）端到端、MCP `initialize/tools/list/tools/call/ping`、Z-AgentHub 真实链路、CLI、安装包与 Z-UpdateCenter 登记。
+- 构建：`scripts/build_gui.ps1` 调用 pmmake 生成 `app/zdubstudio.lpi`，补 `UseXPManifest=True` + DPI manifest 后由 lazbuild 全量编译，输出 `bin/zdubstudio.exe`，`BUILD OK`。
+- smoke：`zdubstudio.exe --smoke --smoke-out=<json>` 真实退出码 0，`ok=true`，20 项检查全通过（主窗、任务表 5 列、字幕表 4 列、输出位置脱敏、组件就绪文案、添加待处理、主题翻转恢复、设置窗控件与路径绑定、完成态作业加载、字幕解析与译文显示、导出 SRT 启用、日志合成、错误中文映射）。
+- 真实运行：`--auto-input=<18 s 样本> --auto-run` 在 GUI 中启动真实 worker，截图时处于语音识别 15%、耗时 6.4 s，日志显示读取/抽取/识别开始，停止按钮启用、添加/开始禁用。
+- 真实失败：`--auto-input=<不存在的文件> --auto-run` 约 0.7 s 进入失败态，状态栏与预览区红字提示“输入文件不存在，请确认文件未被移动或删除；然后点「重试」。”，重试启用。
+- 截图：`docs/screenshots/` 5 张（主窗浅/深、运行中、失败态、设置深色）逐张目检通过 P0：单一窗体客户区、无桌面/任务栏/鼠标、无盘符路径/机器名、无焦点虚线框（`ActiveControl := nil`）。
+- A2 阶段已知限制：Win32 深色主题下 `TMemo` 滚动条仍为原生浅色；字幕时间轴当前只读，内联微调留待 A3。
+
+## 7. 尚未验证（后续阶段）
+
+- A3 主进程带子进程（zShell + LingoFuse）端到端、MCP `initialize/tools/list/tools/call/ping`、Z-AgentHub 真实链路、CLI、安装包与 Z-UpdateCenter 登记、字幕时间轴内联微调、CTranslate2-LF 服务端三选一集成方式。
 - A4 GitHub / Gitee 双推与回读、zpascal.net 透明推送与公网回读、WorkLog 与 `00_INDEX.md` 回写。
 - Linux / macOS 编译与运行（写入 PLATFORM_COMPATIBILITY.md）。

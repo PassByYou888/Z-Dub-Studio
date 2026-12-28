@@ -1,4 +1,4 @@
-# Z-Dub Studio PascalMake definition (skeleton, A0).
+# Z-Dub Studio PascalMake definition (A2: desktop UI).
 # All paths are relative to this script; no drive letters or machine paths.
 # Build: pmmake --dry-run | pmmake --build --mode=Release
 
@@ -13,7 +13,18 @@ defaults begin
   emitpaths   = off;
 end
 
-# Projects are registered in the stage that ships them:
-# - A2: desktop UI (LCL, .lfm + .pas pairs)
+project ZDubStudioUI begin
+  kind     = lcl;
+  apptype  = gui;
+  requires = 'LCL', 'LazUtils', 'FCL';
+  source   = 'app\zdubstudio.lpr';
+  intdir   = 'Temp\dcu\ZDubStudioUI';
+  unit     = 'src\zub.theme.pas',
+             'src\zub.appoptions.pas',
+             'src\zub.config.pas',
+             'src\zub.settingsform.pas',
+             'src\zub.mainform.pas';
+end
+
+# Later stages register their projects here:
 # - A3: CLI and MCP console projects
-# A1 only ships the Python vertical-slice orchestrator under tools/ and adds no Pascal project.

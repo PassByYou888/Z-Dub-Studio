@@ -1,0 +1,492 @@
+object ZubMainForm: TZubMainForm
+  Left = 0
+  Top = 0
+  Caption = 'Z-Dub Studio · 本地视频翻译配音工作台'
+  ClientHeight = 820
+  ClientWidth = 1280
+  Color = clBtnFace
+  Constraints.MinHeight = 720
+  Constraints.MinWidth = 1120
+  DoubleBuffered = True
+  Font.Height = -13
+  Font.Quality = fqCleartypeNatural
+  Font.Name = 'Microsoft YaHei UI'
+  ParentFont = False
+  Position = poScreenCenter
+  OnCreate = FormCreate
+  OnShow = FormShow
+  OnDestroy = FormDestroy
+  OnCloseQuery = FormCloseQuery
+  LCLVersion = '3.0'
+  object PnlHeader: TPanel
+    Left = 0
+    Top = 0
+    Width = 1280
+    Height = 72
+    Align = alTop
+    BevelOuter = bvNone
+    TabOrder = 0
+    object PnlHeaderLine: TPanel
+      Left = 0
+      Top = 71
+      Width = 1280
+      Height = 1
+      Align = alBottom
+      BevelOuter = bvNone
+      TabOrder = 0
+    end
+    object PnlBrandTile: TPanel
+      Left = 24
+      Top = 14
+      Width = 44
+      Height = 44
+      BevelOuter = bvNone
+      Caption = 'ZD'
+      Font.Height = -17
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+      TabOrder = 0
+    end
+    object LblBrand: TLabel
+      Left = 80
+      Top = 9
+      Width = 280
+      Height = 32
+      Caption = 'Z-Dub Studio'
+      Font.Height = -23
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+      Transparent = True
+    end
+    object LblSubtitle: TLabel
+      Left = 82
+      Top = 43
+      Width = 520
+      Height = 18
+      Caption = '本地视频翻译配音工作台 · 语音识别 · 翻译 · 配音合成 · 字幕压制'
+      Font.Height = -12
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Transparent = True
+    end
+    object BtnAdd: TButton
+      Left = 664
+      Top = 20
+      Width = 104
+      Height = 32
+      Anchors = [akTop, akRight]
+      Caption = '添加视频'
+      TabOrder = 1
+      OnClick = BtnAddClick
+    end
+    object BtnStart: TButton
+      Left = 776
+      Top = 20
+      Width = 108
+      Height = 32
+      Anchors = [akTop, akRight]
+      Caption = '开始处理'
+      TabOrder = 2
+      OnClick = BtnStartClick
+    end
+    object BtnStop: TButton
+      Left = 892
+      Top = 20
+      Width = 84
+      Height = 32
+      Anchors = [akTop, akRight]
+      Caption = '停止'
+      Enabled = False
+      TabOrder = 3
+      OnClick = BtnStopClick
+    end
+    object BtnRetry: TButton
+      Left = 984
+      Top = 20
+      Width = 84
+      Height = 32
+      Anchors = [akTop, akRight]
+      Caption = '重试'
+      Enabled = False
+      TabOrder = 4
+      OnClick = BtnRetryClick
+    end
+    object BtnSettings: TButton
+      Left = 1076
+      Top = 20
+      Width = 92
+      Height = 32
+      Anchors = [akTop, akRight]
+      Caption = '设置'
+      TabOrder = 5
+      OnClick = BtnSettingsClick
+    end
+    object BtnTheme: TButton
+      Left = 1176
+      Top = 20
+      Width = 88
+      Height = 32
+      Anchors = [akTop, akRight]
+      Caption = '深色'
+      TabOrder = 6
+      OnClick = BtnThemeClick
+    end
+  end
+  object PnlParams: TPanel
+    Left = 0
+    Top = 72
+    Width = 1280
+    Height = 64
+    Align = alTop
+    BevelOuter = bvNone
+    TabOrder = 1
+    object PnlParamsLine: TPanel
+      Left = 0
+      Top = 63
+      Width = 1280
+      Height = 1
+      Align = alBottom
+      BevelOuter = bvNone
+      TabOrder = 0
+    end
+    object LblSrcLang: TLabel
+      Left = 24
+      Top = 10
+      Width = 60
+      Height = 18
+      Caption = '源语言'
+      Font.Height = -12
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Transparent = True
+    end
+    object CbSrcLang: TComboBox
+      Left = 24
+      Top = 29
+      Width = 120
+      Height = 26
+      ItemHeight = 16
+      Style = csDropDownList
+      Items.Strings = (
+        '自动检测'
+        '中文'
+        '英文')
+      TabOrder = 1
+    end
+    object LblTgtLang: TLabel
+      Left = 164
+      Top = 10
+      Width = 70
+      Height = 18
+      Caption = '目标语言'
+      Font.Height = -12
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Transparent = True
+    end
+    object CbTgtLang: TComboBox
+      Left = 164
+      Top = 29
+      Width = 110
+      Height = 26
+      ItemHeight = 16
+      Style = csDropDownList
+      Items.Strings = (
+        '中文'
+        '英文')
+      TabOrder = 2
+    end
+    object LblVoice: TLabel
+      Left = 294
+      Top = 10
+      Width = 40
+      Height = 18
+      Caption = '音色'
+      Font.Height = -12
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Transparent = True
+    end
+    object CbVoice: TComboBox
+      Left = 294
+      Top = 29
+      Width = 168
+      Height = 26
+      ItemHeight = 16
+      Style = csDropDownList
+      Items.Strings = (
+        '3 · 中文女声（默认）'
+        '10 · 中文女声'
+        '50 · 中文女声'
+        '1 · 英文女声')
+      TabOrder = 3
+    end
+    object LblOutRoot: TLabel
+      Left = 482
+      Top = 10
+      Width = 70
+      Height = 18
+      Caption = '输出位置'
+      Font.Height = -12
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Transparent = True
+    end
+    object EdOutRoot: TEdit
+      Left = 482
+      Top = 29
+      Width = 260
+      Height = 26
+      ReadOnly = True
+      TabOrder = 4
+    end
+    object BtnPickOut: TButton
+      Left = 750
+      Top = 27
+      Width = 64
+      Height = 30
+      Caption = '浏览'
+      TabOrder = 5
+      OnClick = BtnPickOutClick
+    end
+    object LblComponents: TLabel
+      Left = 860
+      Top = 34
+      Width = 396
+      Height = 20
+      Alignment = taRightJustify
+      Anchors = [akTop, akRight]
+      AutoSize = False
+      Caption = '组件：检测中…'
+      Font.Height = -12
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Transparent = True
+    end
+  end
+  object PnlBottom: TPanel
+    Left = 0
+    Top = 764
+    Width = 1280
+    Height = 56
+    Align = alBottom
+    BevelOuter = bvNone
+    TabOrder = 2
+    object PnlBottomLine: TPanel
+      Left = 0
+      Top = 0
+      Width = 1280
+      Height = 1
+      Align = alTop
+      BevelOuter = bvNone
+      TabOrder = 0
+    end
+    object ProgressBar: TProgressBar
+      Left = 24
+      Top = 18
+      Width = 300
+      Height = 20
+      TabOrder = 1
+    end
+    object LblStatus: TLabel
+      Left = 340
+      Top = 18
+      Width = 470
+      Height = 20
+      AutoSize = False
+      Caption = '就绪：请添加视频后开始处理'
+      Font.Height = -13
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Transparent = True
+    end
+    object BtnExportSrt: TButton
+      Left = 836
+      Top = 12
+      Width = 120
+      Height = 32
+      Anchors = [akTop, akRight]
+      Caption = '导出 SRT'
+      Enabled = False
+      TabOrder = 2
+      OnClick = BtnExportSrtClick
+    end
+    object BtnOpenOutDir: TButton
+      Left = 968
+      Top = 12
+      Width = 150
+      Height = 32
+      Anchors = [akTop, akRight]
+      Caption = '打开输出目录'
+      Enabled = False
+      TabOrder = 3
+      OnClick = BtnOpenOutDirClick
+    end
+    object LblVersion: TLabel
+      Left = 1128
+      Top = 19
+      Width = 128
+      Height = 18
+      Alignment = taRightJustify
+      Anchors = [akTop, akRight]
+      AutoSize = False
+      Caption = 'Z-Dub Studio 0.2.0'
+      Font.Height = -12
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Transparent = True
+    end
+  end
+  object PnlBody: TPanel
+    Left = 0
+    Top = 136
+    Width = 1280
+    Height = 628
+    Align = alClient
+    BevelOuter = bvNone
+    TabOrder = 3
+    object PnlList: TPanel
+      Left = 16
+      Top = 12
+      Width = 560
+      Height = 604
+      Anchors = [akTop, akLeft, akBottom]
+      BevelOuter = bvNone
+      TabOrder = 0
+      object LblListTitle: TLabel
+        Left = 8
+        Top = 2
+        Width = 200
+        Height = 24
+        Caption = '任务队列'
+        Font.Height = -16
+        Font.Quality = fqCleartypeNatural
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        ParentFont = False
+        Transparent = True
+      end
+      object LblListHint: TLabel
+        Left = 8
+        Top = 29
+        Width = 540
+        Height = 18
+        Caption = '添加视频后点「开始处理」；处理中可点「停止」取消；失败任务可点「重试」。'
+        Font.Height = -12
+        Font.Quality = fqCleartypeNatural
+        Font.Name = 'Microsoft YaHei UI'
+        ParentFont = False
+        Transparent = True
+      end
+      object GridTasks: TStringGrid
+        Left = 0
+        Top = 52
+        Width = 552
+        Height = 544
+        Anchors = [akTop, akLeft, akRight, akBottom]
+        BorderStyle = bsNone
+        ColCount = 5
+        DefaultRowHeight = 34
+        FixedCols = 0
+        FixedRows = 1
+        RowCount = 2
+        Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRowSelect, goColSizing, goThumbTracking]
+        TabOrder = 0
+        OnClick = GridTasksClick
+        OnPrepareCanvas = GridTasksPrepareCanvas
+      end
+    end
+    object PnlRight: TPanel
+      Left = 592
+      Top = 12
+      Width = 672
+      Height = 604
+      Anchors = [akTop, akLeft, akRight, akBottom]
+      BevelOuter = bvNone
+      TabOrder = 1
+      object LblPreviewTitle: TLabel
+        Left = 8
+        Top = 2
+        Width = 520
+        Height = 24
+        Caption = '字幕时间轴 · 未选择任务'
+        Font.Height = -16
+        Font.Quality = fqCleartypeNatural
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        ParentFont = False
+        Transparent = True
+      end
+      object LblPreviewMeta: TLabel
+        Left = 8
+        Top = 29
+        Width = 656
+        Height = 18
+        Caption = '选择左侧任务查看原文、译文与输出信息'
+        Font.Height = -12
+        Font.Quality = fqCleartypeNatural
+        Font.Name = 'Microsoft YaHei UI'
+        ParentFont = False
+        Transparent = True
+      end
+      object GridCues: TStringGrid
+        Left = 0
+        Top = 52
+        Width = 664
+        Height = 330
+        Anchors = [akTop, akLeft, akRight]
+        BorderStyle = bsNone
+        ColCount = 4
+        DefaultRowHeight = 34
+        FixedCols = 0
+        FixedRows = 1
+        RowCount = 2
+        Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRowSelect, goColSizing, goThumbTracking]
+        TabOrder = 0
+      end
+      object LblLogTitle: TLabel
+        Left = 8
+        Top = 392
+        Width = 160
+        Height = 22
+        Caption = '处理日志'
+        Font.Height = -14
+        Font.Quality = fqCleartypeNatural
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        ParentFont = False
+        Transparent = True
+      end
+      object MemoLog: TMemo
+        Left = 0
+        Top = 418
+        Width = 664
+        Height = 186
+        Anchors = [akTop, akLeft, akRight, akBottom]
+        BorderStyle = bsNone
+        ReadOnly = True
+        ScrollBars = ssAutoVertical
+        TabOrder = 1
+        WordWrap = False
+      end
+    end
+  end
+  object TmrPoll: TTimer
+    Interval = 400
+    OnTimer = TmrPollTimer
+    Left = 16
+    Top = 16
+  end
+end

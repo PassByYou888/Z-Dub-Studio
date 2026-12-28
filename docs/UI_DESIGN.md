@@ -1,70 +1,70 @@
 # UI 设计 · Z-Dub Studio
 
-> 状态：A2 实施前的设计基线。A0/A1 尚未铺设桌面 UI；A2 按本页与 `DESIGN.md`、`91_LAZARUS_UI/LCL/standard-zstudio210.md` 实施（`.lfm + .pas` 成对，禁止纯代码拼 UI）。
-> 本页写明：窗体清单、设计尺寸、字体字号、颜色语义、点击路径、截图清单（待产出）、smoke 覆盖。
+> 状态：A2 已按本页落地（`.lfm + .pas` 成对，Lazarus/FPC LCL，设计器窗体 + 代码逻辑，零纯代码拼 UI）。
+> 主题、字号与颜色语义来自 `DESIGN.md` 与 `91_LAZARUS_UI/LCL/standard-zstudio210.md`；实现后的实际控件、截图与验证结果以本页和 `verification.md` 为准。
 
 ## 1. 窗体清单
 
-| 窗体 | 类 | 文件 | 设计尺寸 | 说明 |
+| 窗体 | 类 | 文件 | 尺寸 | 说明 |
 |---|---|---|---|---|
-| 主窗口 | `TZubMainForm` | `src/zub.mainform.lfm/.pas` | 1280×820 | 单主界面：任务列表 + 参数区 + 字幕/日志区 + 底部操作栏 |
-| 设置 | `TZubSettingsForm` | `src/zub.settingsform.lfm/.pas` | 820×660 | 数据根、FFmpeg 路径、默认语言/音色、输出目录、主题 |
-| 字幕微调（内嵌为主窗右下面板；如需弹窗见 A2 评估） | — | — | — | 时间轴列表（起止时间 + 原文 + 译文）可双击改译文与时间 |
+| 主窗口 | `TZubMainForm` | `src/zub.mainform.lfm/.pas` | 1280×820 | 单主界面：任务队列 + 参数区 + 字幕时间轴 + 日志 + 底部操作栏 |
+| 设置 | `TZubSettingsForm` | `src/zub.settingsform.lfm/.pas` | 820×664 | 组件路径（12 项）、默认语言/音色/主题 |
+| 主题与配置单元 | — | `src/zub.theme.pas`、`src/zub.appoptions.pas`、`src/zub.config.pas` | — | 浅/深调色板、命令行选项、`settings.ini` 读写与演示遮罩 |
 
-共享主题单元：`src/zub.theme.pas`（`TZPalette` / `GZubPalette` / `ApplyZubTheme` / `ApplyZubFonts`），语义 token 取自 `DESIGN.md`。
+主程序：`app/zdubstudio.lpr` + `app/zdubstudio.lpi`（含 DPI manifest，`UseXPManifest=True`）→ `bin/zdubstudio.exe`。
+构建脚本：`scripts/build_gui.ps1`（pmmake 生成工程 → 补 manifest → lazbuild 编译）。
 
-## 2. 主窗口布局（信息架构）
+## 2. 主窗口布局（实际实现）
 
-- **顶部命令栏（高 56）**：品牌“Z-Dub Studio”（`Font.Height=-23`）+ 简短任务提示；“添加视频”“开始处理”“停止”“重试”四个统一尺寸按钮（104×32，主操作 132×32）+ “设置”。
-- **左侧任务列表（宽约 520）**：`TStringGrid`，列：文件 / 阶段 / 进度 / 耗时 / 状态；行高 30；支持多选（最多 3 个任务在队）；空态显示引导文案“先添加一个视频，再点开始处理”。
-- **右侧参数区（宽约 640）**：
-  - 源语言下拉（自动检测 / 中文 / 英文）；目标语言下拉（中文 / 英文）；音色下拉（中文默认音色 #3 / #10 / #50）。
-  - 输出目录：只读文本框（默认显示“工作目录\outputs”，不显示盘符）+ 浏览按钮。
-  - 字幕区：时间轴表格（开始 / 结束 / 原文 / 译文）与“原文/译文”切换；双击单元格进入简单微调；下方按钮“导出 SRT”。
-  - 日志区：`TMemo`（只读、可滚动），显示每步时间戳与结果；错误行用 danger 色。
-- **底部操作栏（高 44）**：输出信息（MP4/SRT 文件存在时显示文件名）；“打开输出目录”“重新导出”“关闭”。
-- **状态栏（高 28）**：当前任务阶段、进度百分比、总耗时。
+- **页头 `PnlHeader`（高 72）**：品牌块 `PnlBrandTile`（“ZD”）+ `LblBrand`（Z-Dub Studio，`Font.Height=-23`）+ `LblSubtitle`；右侧 6 个统一按钮：`BtnAdd` 添加视频、`BtnStart` 开始处理、`BtnStop` 停止、`BtnRetry` 重试、`BtnSettings` 设置、`BtnTheme` 浅色/深色。
+- **参数条 `PnlParams`（高 68）**：`CbSrcLang`（自动检测/中文/英文）、`CbTgtLang`（中文/英文）、`CbVoice`（4 个音色项，默认第 3 号中文女声）、`EdOutRoot` 输出位置（仅显示工作目录相对路径）+ `BtnPickOut` 浏览、`LblComponents` 组件就绪状态（语音识别/翻译/配音，绿=就绪、橙=缺项）。
+- **主体 `PnlBody`**：
+  - 左侧 `PnlList`（宽 560）：`LblListTitle` 任务队列、`LblListHint` 引导、`GridTasks`（5 列：文件/阶段/进度/耗时/状态；`goRowSelect`，`OnPrepareCanvas` 按状态着色）。
+  - 右侧 `PnlRight`（宽 672）：`LblPreviewTitle`（时间轴 · 文件名）、`LblPreviewMeta`（状态/方向/字幕数/耗时或错误提示）、`GridCues`（4 列：开始/结束/原文/译文）、`LblLogTitle` 处理日志、`MemoLog`（只读、可滚动）。
+- **底栏 `PnlBottom`（高 56）**：`ProgressBar`（0–100）+ `LblStatus` 状态文字（正常灰蓝 / 成功绿 / 失败红 / 处理中强调色）+ `BtnExportSrt` 导出 SRT、`BtnOpenOutDir` 打开输出目录、`LblVersion`。
+- **轮询**：非可视 `TmrPoll`（`TTimer`，400 ms）读取 worker 写出的 `progress.jsonl`，驱动进度、阶段、耗时和日志。
 
-## 3. 主任务路径与点击路径
+## 3. 设置窗口（实际实现）
 
-1. 点「添加视频」→ 选择本地 mp4/mkv/mov/wav/mp3 → 任务出现在左侧列表，状态“待处理”。
-2. 在右侧选源语言（默认自动）、目标语言（默认中文）、音色（默认中文默认音色 #3）。
-3. 点「开始处理」→ 任务依次经过 抽音频 → 语音识别 → 翻译 → 配音 → 字幕 → 导出；进度条与日志实时刷新；可点「停止」取消。
-4. 处理完成后状态变为“已完成”，底部出现「打开输出目录」；双击任务在右侧查看字幕时间轴并微调，点「导出 SRT」保存。
+- `Pnl` 内 12 条路径：`EdPath0..11` + `BtnPath0..11`（`Tag` 0..11，对应 FFmpeg、FFprobe、zASR 目录/数据根/解释器、zTTS 目录/数据根/解释器、仓库目录、工作进程解释器、CTranslate2 解释器、翻译脚本、输出根目录）。
+- 默认参数：`CbDefSource`、`CbDefTarget`、`CbDefVoice`、`CbTheme`。
+- 底部：`LblStatus`、`BtnReset` 恢复默认、`BtnCancel` 取消、`BtnSave` 保存并应用。
+- `--demo-mask` 演示模式：路径以“…\末两段”遮罩显示，保存按钮禁用，状态栏提示“演示模式：本机路径已隐藏”。
 
-验收目标：普通用户 10 分钟内完成一条视频翻译配音并导出；全程 3 步主路径（添加 → 选参数 → 开始）。
+## 4. 点击路径
 
-## 4. 页面 4 态与控件 8 态
+1. 主窗点「添加视频」→ 选本地 mp4/mkv/mov/wav/mp3 → 左侧任务队列新增一行，状态“待处理”。
+2. 在参数条选源语言（默认自动检测）、目标语言（默认中文）、音色（默认 3 号），必要时改输出位置。
+3. 点「开始处理」→ 后台启动 `tools/zub_slice.py`，任务行与底部进度条实时显示阶段/进度/耗时；`MemoLog` 追加各阶段日志；可点「停止」终止整棵进程树。
+4. 完成后任务状态变“已完成”，右侧加载字幕时间轴（原文/译文），「导出 SRT」「打开输出目录」启用；选中任务可回看历史作业。
+5. 失败时任务行与状态栏红字显示“原因 + 下一步”，「重试」启用。
+6. 点「设置」打开设置窗配置组件路径与默认参数，保存后写回 `bin/settings.ini`。
 
-- **空**：列表无任务，右侧参数区可用，字幕区与日志区为短引导文案；「开始处理」「停止」「重试」禁用。
-- **加载（处理中）**：选中任务行显示阶段与进度；「开始处理」禁用，「停止」启用；状态栏显示阶段。
-- **错误**：任务状态 danger 色，日志区显示“原因 + 下一步”；「重试」启用。
-- **成功**：状态 success 色，日志最后一行显示输出文件；「打开输出目录」启用。
-- 控件 8 态按 `DESIGN.md` 第 5 节；主操作在无输入/处理中禁用，取消仅处理中可用，重试仅失败任务可用。
+## 5. 四态与按钮启用规则
 
-## 5. 颜色与字号（摘要，完整见 DESIGN.md）
+- **空态**：开始/停止/重试/导出 SRT/打开输出目录禁用；字幕区显示“添加视频并开始处理后，这里会显示原文与译文”。
+- **处理中**：添加/开始禁用，停止启用；进度条与状态栏同步；字幕区显示当前阶段提示。
+- **失败态**：进度归零，状态栏与预览区红色错误提示（只显示文件名，不泄露盘符），重试启用。
+- **完成态**：进度 100%，状态栏绿色“已加载已完成任务：文件名（output.mp4）”，导出 SRT 启用。
 
-- 浅色：bg `#F5F7FB`、surface `#FFFFFF`、text `#1E293B`、muted `#5B6B80`、border `#CBD5E1`、accent `#4F46E5`；深色：bg `#0B1120`、surface `#111A2E`、surface2 `#17233C`、text `#E2E8F0`、muted `#94A3B8`、accent `#818CF8`。
-- 字号：正文 -13，次级 -12/-13，区块 -14，详情标题 -17，设置标题 -19，品牌 -23；`.lfm` 只写 `Font.Height`。
+## 6. 截图清单（5 张，已逐张过 P0）
 
-## 6. 截图清单（A2 产出，≤5 张核心图）
+1. `docs/screenshots/main_light.png`：主窗浅色，含 1 个已完成任务、完整字幕与日志。
+2. `docs/screenshots/main_dark.png`：主窗深色，同一任务与日志。
+3. `docs/screenshots/running_light.png`：真实运行中，语音识别 15%、停止可用、添加/开始禁用。
+4. `docs/screenshots/error_state.png`：真实失败态，缺失输入文件，红字原因 + 下一步 + 重试可用。
+5. `docs/screenshots/settings_dark.png`：设置窗深色，演示遮罩路径与保存禁用。
 
-1. `docs/screenshots/main_light.png`：主窗浅色（含 1 个已完成任务 + 字幕区）。
-2. `docs/screenshots/main_dark.png`：主窗深色（含任务列表与日志）。
-3. `docs/screenshots/running_light.png`：处理中状态（进度、当前阶段、停止按钮可用）。
-4. `docs/screenshots/error_state.png`：失败状态（错误原因 + 下一步 + 重试按钮）。
-5. `docs/screenshots/settings_dark.png`：设置窗深色。
+每张均只截单一工具窗口客户区，无桌面/任务栏/鼠标/盘符路径/机器名；`focus` 焦点虚线已通过 `ActiveControl := nil` 去除。
+重截脚本：`scripts/capture_screenshots.ps1`（需 `ZUB_PMMAKE`、`ZUB_LAZBUILD` 及 `ZUB_DEMO_SAMPLES`、`ZUB_DEMO_JOB` 或参数）。
 
-每张截图规则（P0 强制）：只截单一工具窗口客户区（含标题栏），禁止全屏/整桌面/跨窗口裁片；无系统桌面、任务栏、开始菜单、托盘、通知、其他窗口、鼠标指针、机器名、盘符路径、账号/令牌；无报错/异常文案；合格才入库。
+## 7. smoke 覆盖（20 项，全部通过）
 
-## 7. smoke 覆盖（A2 实施）
+`bin/zdubstudio.exe --smoke --smoke-out=<json>` 输出 `ok=true`，覆盖：
+主窗体创建、任务表 5 列与表头、字幕表 4 列与表头、输出位置不显示盘符、组件状态文案、添加任务为待处理、主题切换翻转并恢复、设置窗主题/音色/源语言控件绑定、设置路径字段绑定、作业目录加载完成态任务、字幕解析 2 条、译文填充、导出 SRT 启用、任务日志合成 ≥3 行、FriendlyError 映射缺失输入与 ASR 失败中文提示。
 
-- 窗体创建成功；主题浅/深切换不抛异常、不丢控件状态。
-- 添加 1 个模拟任务 → 状态“待处理”；开始 → 进度条与阶段推进；取消 → 状态“已取消”。
-- 失败注入（不存在的输入或组件缺失）→ 错误态展示原因 + 下一步，“重试”可用。
-- 设置窗打开/保存/关闭；字幕区表格加载 segments 并可编辑。
-- `--smoke` 返回 `ok=true`、`errors=[]`；`audit_repo.py` 对仓库输出 `pure-code=0`、pmmake ok、dry-run rc=0。
+## 8. 已知限制
 
-## 8. 点击路径的用途说明（demo 文档要求）
-
-主窗用途：一站式完成本地视频翻译配音。点击路径：添加视频 → 选源/目标语言与音色 → 开始处理 → 查看进度/日志 → 完成后打开输出目录或导出 SRT；设置窗用途：配置数据根与默认参数（点击主窗“设置”进入）。
+- Win32 下深色主题的 `TMemo` 原生滚动条仍为浅色（LCL 属性限制），已在验证记录中如实注明。
+- A2 字幕时间轴为只读展示（原文/译文/起止时间）；单元格内联微调与重排留待 A3 与 MCP/CLI 一起补。
+- 组件路径依赖 `settings.ini`（不入库），首次使用由用户或安装包写入；未配置时顶栏显示缺项并给出中文提示。

@@ -159,7 +159,43 @@ def main(argv=None) -> int:
     ap.add_argument("--tts-lab-root", default=os.environ.get("ZUB_TTS_LAB_ROOT", ""))
     ap.add_argument("--ct2-python", default=os.environ.get("ZUB_CT2_PYTHON", ""))
     ap.add_argument("--ct2-translate", default=os.environ.get("ZUB_CT2_TRANSLATE", ""))
+    ap.add_argument("--progress-file", default="", help="append JSONL stage events to this file (for GUI / service polling)")
+    ap.add_argument("--log-file", default="", help="redirect stdout/stderr text log to this file (GUI child process mode)")
     args = ap.parse_args(argv)
+
+    if args.log_file:
+        try:
+            log_path = Path(args.log_file).expanduser()
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            _log_fh = open(log_path, "a", encoding="utf-8")
+            sys.stdout = _log_fh
+            sys.stderr = _log_fh
+        except OSError:
+            pass
+
+    progress_path = None
+    if args.progress_file:
+        progress_path = Path(args.progress_file).expanduser()
+        try:
+            progress_path.parent.mkdir(parents=True, exist_ok=True)
+            progress_path.write_text("", encoding="utf-8")
+        except OSError:
+            progress_path = None
+
+    def emit(event: dict) -> None:
+        try:
+            if progress_path is not None:
+                with open(progress_path, "a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(event, ensure_ascii=False) + "\n")
+                    fh.flush()
+        except OSError:
+            pass
+        msg = event.get("message")
+        if msg:
+            try:
+                print("[%s] %s" % (event.get("stage", event.get("event", "")), msg), flush=True)
+            except Exception:  # noqa: BLE001
+                pass
 
     input_path = Path(args.input).expanduser().resolve()
     outdir = Path(args.outdir).expanduser().resolve()
@@ -185,12 +221,26 @@ def main(argv=None) -> int:
     def save_project():
         project_path.write_text(json.dumps(project, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    stage_meta = {
+        "probe_input": ("读取视频信息", 2, 5),
+        "extract_audio": ("抽取音频", 8, 12),
+        "transcribe": ("语音识别", 15, 55),
+        "translate": ("翻译", 55, 70),
+        "subtitles": ("生成字幕", 70, 76),
+        "synthesize": ("配音合成", 78, 96),
+        "export_mp4": ("导出 MP4", 96, 100),
+    }
+    current_stage = {"name": "", "label": "", "p0": 0, "p1": 0}
+
     def step(name: str):
         rec = {"name": name, "started_at": _now_iso(), "status": "running"}
         project["steps"].append(rec)
+        label, p0, p1 = stage_meta.get(name, (name, 0, 0))
+        current_stage.update({"name": name, "label": label, "p0": p0, "p1": p1})
+        emit({"event": "stage", "stage": name, "label": label, "status": "running", "pct": p0})
         return rec
 
-    def finish(rec, detail=None, outputs=None):
+    def finish(rec, detail=None, outputs=None, message=""):
         rec["status"] = "ok"
         rec["duration_s"] = round(time.perf_counter() - rec["_t0"], 3)
         rec.pop("_t0", None)
@@ -198,6 +248,15 @@ def main(argv=None) -> int:
             rec["detail"] = detail
         if outputs:
             rec["outputs"] = outputs
+        emit({
+            "event": "stage",
+            "stage": current_stage["name"],
+            "label": current_stage["label"],
+            "status": "ok",
+            "duration_s": rec["duration_s"],
+            "pct": current_stage["p1"],
+            "message": message,
+        })
 
     try:
         if not input_path.is_file():
@@ -217,7 +276,8 @@ def main(argv=None) -> int:
             "size_bytes": int(fmt.get("size") or input_path.stat().st_size),
             "streams": streams,
         }
-        finish(rec, detail={"duration_s": round(duration, 3), "codec_types": kinds})
+        finish(rec, detail={"duration_s": round(duration, 3), "codec_types": kinds},
+               message="时长 %.1f 秒" % duration)
         save_project()
 
         # 2. extract 16 kHz mono WAV
@@ -228,8 +288,8 @@ def main(argv=None) -> int:
         rc, out, err, _ = _run(cmd, timeout=600)
         if rc != 0 or not wav_path.is_file():
             raise RuntimeError("ffmpeg extract audio failed: %s" % _decode(err)[:500])
-        finish(rec, detail={"wav": "work/source_16k.wav", "bytes": wav_path.stat().st_size})
-        make_empty = None
+        finish(rec, detail={"wav": "work/source_16k.wav", "bytes": wav_path.stat().st_size},
+               message="已抽取 16 kHz 单声道音频")
         save_project()
 
         # 3. ASR via zASR-WhisperCPP
@@ -264,7 +324,8 @@ def main(argv=None) -> int:
             "confidence": adata.get("confidence"),
             "text": asr_text,
             "segments": len(segments),
-        }, outputs={"asr": "asr.json"})
+        }, outputs={"asr": "asr.json"},
+           message="语言 %s · 置信度 %s · %d 段" % (detected_lang or "?", adata.get("confidence"), len(segments)))
         save_project()
 
         # 4. translate (sentence cues -> CTranslate2 OPUS-MT)
@@ -309,7 +370,8 @@ def main(argv=None) -> int:
             ],
         }
         (outdir / "translation.json").write_text(json.dumps(mt, ensure_ascii=False, indent=2), encoding="utf-8")
-        finish(rec, detail={"direction": direction, "cues": len(translations), "texts": translations})
+        finish(rec, detail={"direction": direction, "cues": len(translations), "texts": translations},
+               message="方向 %s · %d 条" % (direction, len(translations)))
         save_project()
 
         # 5. subtitles (SRT source + target)
@@ -318,7 +380,8 @@ def main(argv=None) -> int:
         tgt_srt = outdir / "target.srt"
         _write_srt(src_srt, cues)
         _write_srt(tgt_srt, [{"start": c["start"], "end": c["end"], "text": t} for c, t in zip(cues, translations)])
-        finish(rec, detail={"cues": len(cues)}, outputs={"source_srt": "source.srt", "target_srt": "target.srt"})
+        finish(rec, detail={"cues": len(cues)}, outputs={"source_srt": "source.srt", "target_srt": "target.srt"},
+               message="生成 %d 条字幕" % len(cues))
         save_project()
 
         # 6. TTS via zTTS-Kokoro
@@ -358,7 +421,8 @@ def main(argv=None) -> int:
             "sample_rate": tdata.get("sample_rate"),
             "voice": str(tdata.get("voice") or args.voice),
             "text_chars": len(joined),
-        }, outputs={"dub_wav": "dub.wav"})
+        }, outputs={"dub_wav": "dub.wav"},
+           message="音色 %s · 配音 %.2f 秒" % (tdata.get("voice") or args.voice, float(tdata.get("duration_s") or 0.0)))
         save_project()
 
         # 7. mux MP4 (video copy + dubbed AAC + mov_text soft subtitle)
@@ -387,7 +451,8 @@ def main(argv=None) -> int:
             "size_bytes": out_mp4.stat().st_size,
             "duration_s": round(float(out_info.get("format", {}).get("duration") or 0.0), 3),
             "streams": out_kinds,
-        }, outputs={"mp4": "output.mp4"})
+        }, outputs={"mp4": "output.mp4"},
+           message="output.mp4 · %.2f MB" % (out_mp4.stat().st_size / 1048576.0))
         project["outputs"] = {
             "mp4": "output.mp4",
             "dub_wav": "dub.wav",
@@ -400,6 +465,7 @@ def main(argv=None) -> int:
         }
         project["status"] = "done"
         save_project()
+        emit({"event": "done", "status": "done", "pct": 100, "message": "已完成"})
         print(json.dumps({"ok": True, "outdir": str(outdir), "outputs": project["outputs"],
                           "steps": [{"name": s["name"], "duration_s": s.get("duration_s")} for s in project["steps"]]},
                          ensure_ascii=False, indent=2))
@@ -416,6 +482,7 @@ def main(argv=None) -> int:
         for s in project["steps"]:
             s.pop("_t0", None)
         save_project()
+        emit({"event": "failed", "status": "failed", "error": str(exc), "message": "失败：%s" % exc})
         print(json.dumps({"ok": False, "error": str(exc), "outdir": str(outdir)}, ensure_ascii=False, indent=2), file=sys.stderr)
         return 1
 

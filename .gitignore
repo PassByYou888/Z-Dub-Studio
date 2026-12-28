@@ -20,6 +20,8 @@ bin/
 *.log
 __history/
 __recovery/
+settings.ini
+settings.local.ini
 
 # Python
 __pycache__/

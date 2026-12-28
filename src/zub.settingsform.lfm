@@ -1,0 +1,557 @@
+object ZubSettingsForm: TZubSettingsForm
+  Left = 0
+  Top = 0
+  Caption = '组件与默认参数 · Z-Dub Studio'
+  ClientHeight = 664
+  ClientWidth = 820
+  Color = clBtnFace
+  DoubleBuffered = True
+  Font.Height = -13
+  Font.Quality = fqCleartypeNatural
+  Font.Name = 'Microsoft YaHei UI'
+  ParentFont = False
+  Position = poOwnerFormCenter
+  OnCreate = FormCreate
+  OnShow = FormShow
+  LCLVersion = '3.0'
+  object LblTitle: TLabel
+    Left = 24
+    Top = 18
+    Width = 360
+    Height = 30
+    Caption = '组件与默认参数'
+    Font.Height = -19
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    Font.Style = [fsBold]
+    ParentFont = False
+    Transparent = True
+  end
+  object LblSubtitle: TLabel
+    Left = 26
+    Top = 52
+    Width = 700
+    Height = 18
+    Caption = '配置本机的语音识别、翻译与配音组件路径，以及默认语言、音色与主题；保存后写入程序目录的 settings.ini。'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object LblSecPaths: TLabel
+    Left = 24
+    Top = 88
+    Width = 200
+    Height = 20
+    Caption = '组件路径'
+    Font.Height = -14
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    Font.Style = [fsBold]
+    ParentFont = False
+    Transparent = True
+  end
+  object LblPath0: TLabel
+    Left = 24
+    Top = 118
+    Width = 220
+    Height = 18
+    Caption = 'FFmpeg 可执行文件'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath0: TEdit
+    Left = 24
+    Top = 138
+    Width = 304
+    Height = 26
+    TabOrder = 0
+  end
+  object BtnPath0: TButton
+    Left = 334
+    Top = 137
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 1
+    Tag = 0
+    OnClick = BtnBrowseClick
+  end
+  object LblPath1: TLabel
+    Left = 24
+    Top = 172
+    Width = 220
+    Height = 18
+    Caption = 'FFprobe 可执行文件'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath1: TEdit
+    Left = 24
+    Top = 192
+    Width = 304
+    Height = 26
+    TabOrder = 2
+  end
+  object BtnPath1: TButton
+    Left = 334
+    Top = 191
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 3
+    Tag = 1
+    OnClick = BtnBrowseClick
+  end
+  object LblPath2: TLabel
+    Left = 24
+    Top = 226
+    Width = 240
+    Height = 18
+    Caption = '语音识别服务目录（含 asr_lf_service.py）'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath2: TEdit
+    Left = 24
+    Top = 246
+    Width = 304
+    Height = 26
+    TabOrder = 4
+  end
+  object BtnPath2: TButton
+    Left = 334
+    Top = 245
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 5
+    Tag = 2
+    OnClick = BtnBrowseClick
+  end
+  object LblPath3: TLabel
+    Left = 24
+    Top = 280
+    Width = 260
+    Height = 18
+    Caption = '语音识别数据根（models / runtime / envs）'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath3: TEdit
+    Left = 24
+    Top = 300
+    Width = 304
+    Height = 26
+    TabOrder = 6
+  end
+  object BtnPath3: TButton
+    Left = 334
+    Top = 299
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 7
+    Tag = 3
+    OnClick = BtnBrowseClick
+  end
+  object LblPath4: TLabel
+    Left = 24
+    Top = 334
+    Width = 240
+    Height = 18
+    Caption = '仓库目录（含 tools/zub_slice.py）'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath4: TEdit
+    Left = 24
+    Top = 354
+    Width = 304
+    Height = 26
+    TabOrder = 8
+  end
+  object BtnPath4: TButton
+    Left = 334
+    Top = 353
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 9
+    Tag = 4
+    OnClick = BtnBrowseClick
+  end
+  object LblPath5: TLabel
+    Left = 24
+    Top = 388
+    Width = 240
+    Height = 18
+    Caption = '工作进程 Python（默认与识别解释器相同）'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath5: TEdit
+    Left = 24
+    Top = 408
+    Width = 304
+    Height = 26
+    TabOrder = 10
+  end
+  object BtnPath5: TButton
+    Left = 334
+    Top = 407
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 11
+    Tag = 5
+    OnClick = BtnBrowseClick
+  end
+  object LblPath6: TLabel
+    Left = 436
+    Top = 118
+    Width = 240
+    Height = 18
+    Caption = '翻译解释器（已安装 CTranslate2 的 Python）'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath6: TEdit
+    Left = 436
+    Top = 138
+    Width = 304
+    Height = 26
+    TabOrder = 12
+  end
+  object BtnPath6: TButton
+    Left = 746
+    Top = 137
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 13
+    Tag = 6
+    OnClick = BtnBrowseClick
+  end
+  object LblPath7: TLabel
+    Left = 436
+    Top = 172
+    Width = 240
+    Height = 18
+    Caption = '翻译脚本（translate.py）'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath7: TEdit
+    Left = 436
+    Top = 192
+    Width = 304
+    Height = 26
+    TabOrder = 14
+  end
+  object BtnPath7: TButton
+    Left = 746
+    Top = 191
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 15
+    Tag = 7
+    OnClick = BtnBrowseClick
+  end
+  object LblPath8: TLabel
+    Left = 436
+    Top = 226
+    Width = 240
+    Height = 18
+    Caption = '配音服务目录（含 tts_lf_service.py）'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath8: TEdit
+    Left = 436
+    Top = 246
+    Width = 304
+    Height = 26
+    TabOrder = 16
+  end
+  object BtnPath8: TButton
+    Left = 746
+    Top = 245
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 17
+    Tag = 8
+    OnClick = BtnBrowseClick
+  end
+  object LblPath9: TLabel
+    Left = 436
+    Top = 280
+    Width = 240
+    Height = 18
+    Caption = '配音数据根（models / envs / out）'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath9: TEdit
+    Left = 436
+    Top = 300
+    Width = 304
+    Height = 26
+    TabOrder = 18
+  end
+  object BtnPath9: TButton
+    Left = 746
+    Top = 299
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 19
+    Tag = 9
+    OnClick = BtnBrowseClick
+  end
+  object LblPath10: TLabel
+    Left = 436
+    Top = 334
+    Width = 240
+    Height = 18
+    Caption = '配音解释器'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath10: TEdit
+    Left = 436
+    Top = 354
+    Width = 304
+    Height = 26
+    TabOrder = 20
+  end
+  object BtnPath10: TButton
+    Left = 746
+    Top = 353
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 21
+    Tag = 10
+    OnClick = BtnBrowseClick
+  end
+  object LblPath11: TLabel
+    Left = 436
+    Top = 388
+    Width = 240
+    Height = 18
+    Caption = '输出根目录'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object EdPath11: TEdit
+    Left = 436
+    Top = 408
+    Width = 304
+    Height = 26
+    TabOrder = 22
+  end
+  object BtnPath11: TButton
+    Left = 746
+    Top = 407
+    Width = 46
+    Height = 28
+    Caption = '…'
+    TabOrder = 23
+    Tag = 11
+    OnClick = BtnBrowseClick
+  end
+  object LblSecDefaults: TLabel
+    Left = 24
+    Top = 448
+    Width = 200
+    Height = 20
+    Caption = '默认参数'
+    Font.Height = -14
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    Font.Style = [fsBold]
+    ParentFont = False
+    Transparent = True
+  end
+  object LblDefSource: TLabel
+    Left = 24
+    Top = 478
+    Width = 100
+    Height = 18
+    Caption = '默认源语言'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object CbDefSource: TComboBox
+    Left = 24
+    Top = 498
+    Width = 130
+    Height = 26
+    ItemHeight = 16
+    Style = csDropDownList
+    Items.Strings = (
+      '自动检测'
+      '中文'
+      '英文')
+    TabOrder = 24
+  end
+  object LblDefTarget: TLabel
+    Left = 172
+    Top = 478
+    Width = 100
+    Height = 18
+    Caption = '默认目标语言'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object CbDefTarget: TComboBox
+    Left = 172
+    Top = 498
+    Width = 130
+    Height = 26
+    ItemHeight = 16
+    Style = csDropDownList
+    Items.Strings = (
+      '中文'
+      '英文')
+    TabOrder = 25
+  end
+  object LblDefVoice: TLabel
+    Left = 320
+    Top = 478
+    Width = 100
+    Height = 18
+    Caption = '默认音色'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object CbDefVoice: TComboBox
+    Left = 320
+    Top = 498
+    Width = 220
+    Height = 26
+    ItemHeight = 16
+    Style = csDropDownList
+    Items.Strings = (
+      '3 · 中文女声（默认）'
+      '10 · 中文女声'
+      '50 · 中文女声'
+      '1 · 英文女声')
+    TabOrder = 26
+  end
+  object LblTheme: TLabel
+    Left = 560
+    Top = 478
+    Width = 100
+    Height = 18
+    Caption = '界面主题'
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+  end
+  object CbTheme: TComboBox
+    Left = 560
+    Top = 498
+    Width = 160
+    Height = 26
+    ItemHeight = 16
+    Style = csDropDownList
+    Items.Strings = (
+      '浅色'
+      '深色')
+    TabOrder = 27
+  end
+  object LblStatus: TLabel
+    Left = 24
+    Top = 542
+    Width = 772
+    Height = 42
+    AutoSize = False
+    Caption = ''
+    Font.Height = -12
+    Font.Quality = fqCleartypeNatural
+    Font.Name = 'Microsoft YaHei UI'
+    ParentFont = False
+    Transparent = True
+    WordWrap = True
+  end
+  object BtnReset: TButton
+    Left = 24
+    Top = 608
+    Width = 132
+    Height = 34
+    Caption = '恢复默认'
+    TabOrder = 28
+    OnClick = BtnResetClick
+  end
+  object BtnCancel: TButton
+    Left = 512
+    Top = 608
+    Width = 130
+    Height = 34
+    Cancel = True
+    Caption = '取消'
+    ModalResult = 2
+    TabOrder = 29
+  end
+  object BtnSave: TButton
+    Left = 656
+    Top = 608
+    Width = 140
+    Height = 34
+    Caption = '保存并应用'
+    TabOrder = 30
+    OnClick = BtnSaveClick
+  end
+end
